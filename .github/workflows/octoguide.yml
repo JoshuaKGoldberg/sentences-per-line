@@ -39,7 +39,7 @@ jobs:
     if: ${{ !endsWith(github.actor, '[bot]') && !contains(github.event.pull_request.labels.*.name, 'autorelease') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: JoshuaKGoldberg/octoguide@95f70efd5aebcda2de8595fbd0a413db48bcfd58 # 0.33.3
+      - uses: JoshuaKGoldberg/octoguide@57a4b52f285ecbca1504f8449feb03a7674df975 # 0.33.4
         with:
           config: strict
           github-token: ${{ secrets.GITHUB_TOKEN }}
