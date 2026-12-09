@@ -3,6 +3,7 @@ import { Linter } from "eslint";
 import { describe, expect, it } from "vitest";
 
 import { noSplitSentence } from "./no-split-sentence.ts";
+import { one } from "./one.ts";
 
 const linter = new Linter({ configType: "flat" });
 
@@ -29,8 +30,35 @@ const config: LinterConfig = [
 	},
 ];
 
+const bothConfig: LinterConfig = [
+	{
+		files: ["**/*.md"],
+		language: "markdown/gfm",
+		languageOptions: {
+			frontmatter: "yaml",
+		},
+		plugins: {
+			local: {
+				rules: {
+					"no-split-sentence": noSplitSentence,
+					one,
+				},
+			},
+			markdown,
+		},
+		rules: {
+			"local/no-split-sentence": "error",
+			"local/one": "error",
+		},
+	},
+];
+
 function fix(code: string) {
 	return linter.verifyAndFix(code, config, "fixture.md");
+}
+
+function fixBoth(code: string) {
+	return linter.verifyAndFix(code, bothConfig, "fixture.md");
 }
 
 function verify(code: string) {
@@ -150,23 +178,6 @@ describe("no-split-sentence", () => {
 			"| ------ | ----- |",
 			"| alpha wrapped | one |",
 			"",
-			"- Wrapped bullet item",
-			"  continuing on the next line",
-			"- Parent item",
-			"  - Nested wrapped item",
-			"    continuing deeper",
-			"",
-			"1. Ordered wrapped item",
-			"   continues here",
-			"",
-			"- [ ] Task item wrapped",
-			"  continues too",
-			"Lazy unindented continuation",
-			"of the preceding list item stays quiet",
-			"",
-			"> Quoted prose wrapped",
-			"> across physical lines",
-			"",
 			"A definition style term",
 			"---",
 			"",
@@ -179,6 +190,94 @@ describe("no-split-sentence", () => {
 		].join("\n");
 
 		expect(verify(structural)).toHaveLength(0);
+	});
+
+	it("does not report sentence ends after a decimal measurement or single letter", () => {
+		const code = [
+			"The guest reached SSH in 219.7 s.",
+			"The shell probe then passed.",
+			"",
+			"It finished in 110 s.",
+			"A restart then took place.",
+			"",
+			"Choose option A.",
+			"Then continue onward.",
+			"",
+		].join("\n");
+
+		expect(verify(code)).toHaveLength(0);
+	});
+
+	it("joins wrapped sentences inside lists and blockquotes, preserving the container prefix", () => {
+		const cases: [string, string][] = [
+			[
+				"- Wrapped bullet item\n  continuing on the next line.\n",
+				"- Wrapped bullet item continuing on the next line.\n",
+			],
+			[
+				"1. Ordered wrapped item\n   continues here.\n",
+				"1. Ordered wrapped item continues here.\n",
+			],
+			[
+				"- Parent item\n  - Nested wrapped item\n    continuing deeper.\n",
+				"- Parent item\n  - Nested wrapped item continuing deeper.\n",
+			],
+			[
+				"- Wrapped bullet item\ncontinuing lazily here.\n",
+				"- Wrapped bullet item continuing lazily here.\n",
+			],
+			[
+				"> Quoted prose wrapped\n> across physical lines.\n",
+				"> Quoted prose wrapped across physical lines.\n",
+			],
+			[
+				"- Item with quote:\n\n  > Quoted wrapped\n  > across lines.\n",
+				"- Item with quote:\n\n  > Quoted wrapped across lines.\n",
+			],
+			[
+				"> - Item in quote wrapped\n>   continues here.\n",
+				"> - Item in quote wrapped continues here.\n",
+			],
+		];
+
+		for (const [code, expected] of cases) {
+			const messages = verify(code);
+
+			expect(messages).toHaveLength(1);
+			expect(messages[0].fix).toBeDefined();
+			expect(fix(code).output).toBe(expected);
+			expect(fix(code).messages).toHaveLength(0);
+		}
+	});
+
+	it("does not report completed sentences inside lists or blockquotes", () => {
+		const code =
+			"- First sentence.\n  Second sentence.\n\n> Quoted sentence.\n> Another sentence.\n";
+
+		expect(verify(code)).toHaveLength(0);
+	});
+
+	it("converges with the one rule on decimal measurements without a circular fix", () => {
+		const joined =
+			"The guest reached SSH in 219.7 s. The shell probe then passed.\n";
+		const split =
+			"The guest reached SSH in 219.7 s.\nThe shell probe then passed.\n";
+
+		const result = fixBoth(joined);
+
+		expect(result.messages).toHaveLength(0);
+		expect(result.output).toBe(split);
+
+		const second = fixBoth(result.output);
+
+		expect(second.fixed).toBe(false);
+		expect(second.output).toBe(split);
+
+		const alreadySplit = fixBoth(split);
+
+		expect(alreadySplit.fixed).toBe(false);
+		expect(alreadySplit.messages).toHaveLength(0);
+		expect(alreadySplit.output).toBe(split);
 	});
 
 	it("reports a tail ending before a link head and fixes it", () => {

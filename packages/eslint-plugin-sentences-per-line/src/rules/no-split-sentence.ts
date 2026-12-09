@@ -31,17 +31,61 @@ const knownAbbreviations = [
 const closingPairsPattern = /[)"'”’\]*_]+$/;
 const terminalPunctuationPattern = /[.!?]$/;
 const digitPeriodPattern = /\d\.$/;
-const initialismPattern = /(?:^|[\s("'])(?:[A-Z]\.)+$/i;
+// At least two letter-period groups, so that a sentence ending in a single
+// letter - a measurement unit such as "219.7 s." or "5 m.", or an option
+// label such as "A." - confidently ends the sentence instead of being
+// mistaken for an initialism such as "U.S." and rejoined onto the next line.
+const initialismPattern = /(?:^|[\s("'])(?:[A-Z]\.){2,}$/i;
 const trailingPaddingPattern = /[ \t]+$/;
-const leadingPaddingPattern = /^[ \t]+/;
 const backslashHardBreakPattern = /\\$/;
 const spacingHardBreakPattern = /[ \t]{2,}$/;
+
+// Paragraphs directly inside these containers hold ordinary prose lines
+// whose sentences can wrap onto the next physical line just like root
+// paragraphs, so they are eligible for joining. Other parents (table
+// cells, headings, footnote definitions, ...) stay out of scope.
+const eligibleParentTypes = new Set(["blockquote", "listItem", "root"]);
 
 function isHardBreak(rawTail: string) {
 	return (
 		backslashHardBreakPattern.test(rawTail) ||
 		spacingHardBreakPattern.test(rawTail)
 	);
+}
+
+/**
+ * @returns The index just past any container prefix at the start of a
+ * continuation line: leading padding, repeated blockquote markers such as
+ * "> " (including padding before them, as in a list-nested quote), and the
+ * padding that follows them. List indentation is plain padding and is
+ * covered by the same scan. Dropping this prefix when joining is safe
+ * because the joined text lands on the previous line, which keeps its own
+ * container prefix.
+ */
+function getHeadContentStart(head: string) {
+	let index = 0;
+
+	for (;;) {
+		while (head[index] === " " || head[index] === "\t") {
+			index += 1;
+		}
+
+		if (head[index] !== ">") {
+			break;
+		}
+
+		index += 1;
+
+		if (head[index] === " " || head[index] === "\t") {
+			index += 1;
+		}
+	}
+
+	while (head[index] === " " || head[index] === "\t") {
+		index += 1;
+	}
+
+	return index;
 }
 
 /**
@@ -91,7 +135,7 @@ export const noSplitSentence: MarkdownRuleDefinition<{
 
 		return {
 			paragraph(node: Paragraph, parent: undefined | { type: string }) {
-				if (parent?.type !== "root") {
+				if (!parent || !eligibleParentTypes.has(parent.type)) {
 					return;
 				}
 
@@ -120,12 +164,11 @@ export const noSplitSentence: MarkdownRuleDefinition<{
 
 					if (!isSentenceEnded(rawTail)) {
 						const trimmedTail = rawTail.replace(trailingPaddingPattern, "");
-						const trimmedHead = head.trim();
+						const headLead = getHeadContentStart(head);
+						const trimmedHead = head.slice(headLead).trim();
 
 						if (trimmedTail && trimmedHead) {
 							const tailEnd = base + lineStart + trimmedTail.length;
-							const headLead =
-								leadingPaddingPattern.exec(head)?.[0].length ?? 0;
 							const headStart = base + newline + 1 + headLead;
 							const fixable =
 								!trimmedTail.endsWith("-") &&
