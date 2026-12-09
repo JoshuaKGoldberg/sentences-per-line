@@ -59,6 +59,12 @@ describe(isSentenceContinuedOnNextLine, () => {
 		["A hard break<br>", "continues here.", false],
 		["A hard break<br />", "continues here.", false],
 		["Windows line ending\r", "continues here.\r", true],
+		[
+			"The guest reached SSH in 219.7 s.",
+			"The shell probe then passed.",
+			false,
+		],
+		["It finished in 110 s.", "A restart then took place.", false],
 	] as const)("%s / %s", (line, nextLine, expected) => {
 		const actual = isSentenceContinuedOnNextLine(line, nextLine);
 

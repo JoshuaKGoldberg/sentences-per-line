@@ -9,6 +9,15 @@ describe(getSentenceBoundaryIndices, () => {
 		["First sentence.\nSecond sentence.", [], []],
 		["He said; She said.", [], []],
 		['He said "Hello." Then left.', [], [16]],
+		[
+			"The guest reached SSH in 219.7 s. The shell probe then passed.",
+			[],
+			[33],
+		],
+		["The guest reached SSH in 219.7 s.", [], []],
+		["It finished in 110 s. A restart took place.", [], [21]],
+		["It took 5 min. Then we left.", [], [14]],
+		["It took 219.7. Then we left.", [], [14]],
 	] as const)("%s", (text, maskedRanges, expected) => {
 		expect(getSentenceBoundaryIndices(text, maskedRanges)).toEqual(expected);
 	});
