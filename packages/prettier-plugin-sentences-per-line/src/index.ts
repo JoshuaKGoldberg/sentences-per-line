@@ -46,7 +46,12 @@ const preprocess: PluginPrinter["preprocess"] = async (ast, options) => {
 
 	const mdAst = (await mdastPrinter.preprocess?.(ast, options)) as Root;
 
-	modifyNodeIfMultipleSentencesInLine(mdAst, { customAbbreviations });
+	const originalText = (options as { originalText?: string }).originalText;
+
+	modifyNodeIfMultipleSentencesInLine(mdAst, {
+		customAbbreviations,
+		originalText,
+	});
 
 	return mdAst;
 };

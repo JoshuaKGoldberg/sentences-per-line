@@ -57,6 +57,45 @@ getIndexBeforeSecondSentence("Foo; Bar baz", [], "el");
 
 Sentence boundaries are found with [`Intl.Segmenter`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter).
 
+### `getSentenceBoundaryIndices`
+
+Retrieves the indices of the spaces that separate sentences in a block of text, where a line break should be inserted to put each sentence on its own line.
+Unlike `getIndexBeforeSecondSentence`, it finds every boundary in the text and can ignore the punctuation of inline structures.
+
+```ts
+import { getSentenceBoundaryIndices } from "sentences-per-line";
+
+// [15]
+getSentenceBoundaryIndices("First sentence. Second sentence.");
+```
+
+It optionally takes in ranges of the text belonging to inline structures such as links, images, emphasis, and code spans.
+Characters within those ranges are replaced with a placeholder before sentence segmentation, so a boundary that falls at the edge of an inline structure is still found.
+
+```ts
+// [16]
+getSentenceBoundaryIndices("First ends here. [The link](#x) starts.", [
+	[17, 18],
+	[26, 31],
+]);
+```
+
+A boundary is only reported when the next sentence starts with a capital letter, the separator is on the same line, and the preceding text does not end with a known or custom abbreviation:
+
+```ts
+// []
+getSentenceBoundaryIndices(
+	"Cite Xu. [Wang](#w) said.",
+	[
+		[9, 10],
+		[14, 19],
+	],
+	["Xu."],
+);
+```
+
+It accepts the same custom abbreviations and BCP 47 locale arguments as `getIndexBeforeSecondSentence`, after the masked ranges.
+
 ### `isSentenceContinuedOnNextLine`
 
 Determines whether a line's last sentence is unfinished, and so continues onto the next line.
