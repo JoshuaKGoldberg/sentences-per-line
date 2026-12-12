@@ -235,6 +235,43 @@ Abc.
 Def.
 `,
 		},
+
+		// https://github.com/JoshuaKGoldberg/sentences-per-line/issues/1364
+		{
+			code: "First sentence ends here. [The link](#x) starts the next.",
+			errors: [{ messageId: "multiple" }],
+			output: "First sentence ends here.\n[The link](#x) starts the next.",
+		},
+		{
+			code: "Bold end here. **Bold end.** Next sentence follows.",
+			errors: [{ messageId: "multiple" }, { messageId: "multiple" }],
+			output: "Bold end here.\n**Bold end.**\nNext sentence follows.",
+		},
+		{
+			code: "First sentence ends here. **Bold start** of the next.",
+			errors: [{ messageId: "multiple" }],
+			output: "First sentence ends here.\n**Bold start** of the next.",
+		},
+		{
+			code: "One sentence. ![alt](img.png) Two sentence.",
+			errors: [{ messageId: "multiple" }],
+			output: "One sentence.\n![alt](img.png) Two sentence.",
+		},
+		{
+			code: "Passes here. `npm test` Fails hard.",
+			errors: [{ messageId: "multiple" }],
+			output: "Passes here.\n`npm test` Fails hard.",
+		},
+		{
+			code: "See [the docs.](#d) Then go.",
+			errors: [{ messageId: "multiple" }],
+			output: "See [the docs.](#d)\nThen go.",
+		},
+		{
+			code: "It costs 3. [Next](#n) sentence follows.",
+			errors: [{ messageId: "multiple" }],
+			output: "It costs 3.\n[Next](#n) sentence follows.",
+		},
 	],
 	valid: [
 		"",
@@ -279,6 +316,15 @@ Def.
 			options: [{ additionalAbbreviations: ["Mme."] }],
 		},
 		"Foo; Bar baz",
+
+		// https://github.com/JoshuaKGoldberg/sentences-per-line/issues/1364
+		"Passes here. `npm test` fails.",
+		"First. [link](#x) more words.",
+		"Use `a. Then` mode.",
+		{
+			code: "Cite Xu. [Wang](#w) said.",
+			options: [{ additionalAbbreviations: ["Xu."] }],
+		},
 	],
 });
 
