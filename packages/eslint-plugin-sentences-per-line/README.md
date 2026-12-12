@@ -52,6 +52,19 @@ export default [
 
 Sentences within Markdown table rows are left alone, as splitting a row across lines would break the table.
 
+The complementary [`no-split-sentence`](docs/rules/no-split-sentence.md) rule is intentionally not part of the `recommended` config, because many projects intentionally wrap prose.
+Enable it explicitly if you also want prose sentences that wrap across physical lines to be joined back onto one line:
+
+```ts
+export default [
+	{
+		rules: {
+			"sentences-per-line/no-split-sentence": "error",
+		},
+	},
+];
+```
+
 ### Options
 
 #### `additionalAbbreviations`
@@ -100,9 +113,10 @@ export default [
 ✅ Set in the `recommended` configuration.\
 🔧 Automatically fixable by the [`--fix` CLI option](https://eslint.org/docs/user-guide/command-line-interface#--fix).
 
-| Name                     | Description                                | 💼 | 🔧 |
-| :----------------------- | :----------------------------------------- | :- | :- |
-| [one](docs/rules/one.md) | Limits Markdown sentences to one per line. | ✅  | 🔧 |
+| Name                                                 | Description                                                                   | 💼 | 🔧 |
+| :--------------------------------------------------- | :---------------------------------------------------------------------------- | :- | :- |
+| [no-split-sentence](docs/rules/no-split-sentence.md) | Disallow Markdown prose sentences that continue across physical source lines. |    | 🔧 |
+| [one](docs/rules/one.md)                             | Limits Markdown sentences to one per line.                                    | ✅  | 🔧 |
 
 <!-- end auto-generated rules list -->
 <!-- prettier-ignore-end -->
