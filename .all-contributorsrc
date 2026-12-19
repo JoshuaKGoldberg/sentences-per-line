@@ -83,6 +83,15 @@
       "contributions": [
         "ideas"
       ]
+    },
+    {
+      "login": "deemp",
+      "name": "Danila Danko",
+      "avatar_url": "https://avatars.githubusercontent.com/u/48378098?v=4",
+      "profile": "http://t.me/daniladanko",
+      "contributions": [
+        "bug"
+      ]
     }
   ],
   "contributorsPerLine": 7,
