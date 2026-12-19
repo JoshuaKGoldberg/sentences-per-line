@@ -102,6 +102,70 @@ describe("index", () => {
 				"Def.\n",
 			].join("\n"),
 		],
+
+		// https://github.com/JoshuaKGoldberg/sentences-per-line/issues/1363
+		["It costs 3. Next sentence.", "It costs 3.\nNext sentence.\n"],
+		[
+			"Ship it in Week 1. What follows is the method.",
+			"Ship it in Week 1.\nWhat follows is the method.\n",
+		],
+		[
+			"1. Hold a kickoff during Week 1. Present the project.",
+			"1. Hold a kickoff during Week 1.\n   Present the project.\n",
+		],
+		[
+			"It targets Apache 2.0 now. Next sentence.",
+			"It targets Apache 2.0 now.\nNext sentence.\n",
+		],
+		[
+			"Pin version 14.14 today. Next sentence.",
+			"Pin version 14.14 today.\nNext sentence.\n",
+		],
+		["1. First item.\n2. Second item.\n"],
+
+		// https://github.com/JoshuaKGoldberg/sentences-per-line/issues/1364
+		[
+			"First sentence ends here. [The link](#x) starts the next.",
+			"First sentence ends here.\n[The link](#x) starts the next.\n",
+		],
+		[
+			"Bold end here. **Bold end.** Next sentence follows.",
+			"Bold end here.\n**Bold end.**\nNext sentence follows.\n",
+		],
+		[
+			"First sentence ends here. **Bold start** of the next.",
+			"First sentence ends here.\n**Bold start** of the next.\n",
+		],
+		[
+			"One sentence. ![alt](img.png) Two sentence.",
+			"One sentence.\n![alt](img.png) Two sentence.\n",
+		],
+		[
+			"Passes here. `npm test` Fails hard.",
+			"Passes here.\n`npm test` Fails hard.\n",
+		],
+		["Passes here. `npm test` fails.\n"],
+		["See [the docs.](#d) Then go.", "See [the docs.](#d)\nThen go.\n"],
+		[
+			"Alpha ends. Beta continues. [Gamma](#g) starts. Delta follows.",
+			"Alpha ends.\nBeta continues.\n[Gamma](#g) starts.\nDelta follows.\n",
+		],
+		["He said; She said.\n"],
+		["First. [link](#x) more words.\n"],
+		["Use `a. Then` mode.\n"],
+		["First sentence.  \nSecond starts here.\n"],
+
+		// https://github.com/JoshuaKGoldberg/sentences-per-line/issues/1365
+		["## Heading one. Heading two.\n"],
+		["## 1. List. Second sentence.\n"],
+
+		// https://github.com/JoshuaKGoldberg/sentences-per-line/issues/1366
+		['He said "Hello." Then left.', 'He said "Hello."\nThen left.\n'],
+		["He said “Hello.” Then left.", "He said “Hello.”\nThen left.\n"],
+		[
+			'Set to `false` to hide buttons and replace prompts with "Requires sign-in, which is disabled in this build." Existing sessions still work.',
+			'Set to `false` to hide buttons and replace prompts with "Requires sign-in, which is disabled in this build."\nExisting sessions still work.\n',
+		],
 	])("%j", async (input, expected = input) => {
 		const actual = await format(input, { filepath: "test.md" });
 		expect(actual).toBe(expected);
@@ -174,5 +238,41 @@ describe("index", () => {
 			sentencesPerLineAdditionalAbbreviations: ["I.M."],
 		});
 		expect(actual).toBe(expected);
+	});
+
+	test("Should not break before a link when the preceding word matches an entry in sentencesPerLineAdditionalAbbreviations", async () => {
+		const input = "Cite Xu. [Wang](#w) said.\n";
+
+		const actual = await format(input, {
+			filepath: "test.md",
+			sentencesPerLineAdditionalAbbreviations: ["Xu."],
+		});
+		expect(actual).toBe(input);
+	});
+
+	// https://github.com/JoshuaKGoldberg/sentences-per-line/issues/1365
+	test("Should be idempotent for headings, numeric sentence ends, and inline structure boundaries", async () => {
+		for (const input of [
+			"## Heading one. Heading two.\n",
+			"It costs 3. Next sentence.\n",
+			"First sentence ends here. [The link](#x) starts the next.\n",
+		]) {
+			const once = await format(input, { filepath: "test.md" });
+			const twice = await format(once, { filepath: "test.md" });
+
+			expect(twice).toBe(once);
+		}
+	});
+
+	test("Should keep a table row intact when a cell holds a sentence ending in a number", async () => {
+		const actual = await format(
+			"| A | B |\n| --- | --- |\n| x | It ends in Week 1. Then more. |\n",
+			{ filepath: "test.md" },
+		);
+
+		expect(
+			actual.split("\n").filter((line) => line.startsWith("|")),
+		).toHaveLength(3);
+		expect(actual).toContain("It ends in Week 1. Then more.");
 	});
 });
