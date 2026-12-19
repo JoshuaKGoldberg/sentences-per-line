@@ -536,4 +536,211 @@ Abc. Def.
 
 		expect(actual).toEqual({ input: [] });
 	});
+
+	// https://github.com/JoshuaKGoldberg/sentences-per-line/issues/1364
+	test("reports an error when a sentence ends directly before a link", () => {
+		const actual = markdownlint.lint({
+			config: {
+				default: false,
+				"markdownlint-sentences-per-line": true,
+			},
+			customRules: [markdownlintSentencesPerLine],
+			strings: {
+				input: "First ends here. [The link](#x) starts the next.",
+			},
+		});
+
+		expect(actual).toEqual({
+			input: [
+				{
+					errorContext: "ds here. [The ",
+					errorDetail: null,
+					errorRange: null,
+					fixInfo: {
+						deleteCount: 1,
+						editColumn: 17,
+						insertText: "\n",
+						lineNumber: 1,
+					},
+					lineNumber: 1,
+					ruleDescription: "Each sentence should be on its own line",
+					ruleInformation: null,
+					ruleNames: ["markdownlint-sentences-per-line"],
+					severity: "error",
+				},
+			],
+		});
+	});
+
+	test("reports an error when a sentence ends directly after emphasis", () => {
+		const actual = markdownlint.lint({
+			config: {
+				default: false,
+				"markdownlint-sentences-per-line": true,
+			},
+			customRules: [markdownlintSentencesPerLine],
+			strings: {
+				input: "Bold end here. **Bold end.** Next sentence follows.",
+			},
+		});
+
+		expect(actual.input).toEqual([
+			{
+				errorContext: "nd here. **Bol",
+				errorDetail: null,
+				errorRange: null,
+				fixInfo: {
+					deleteCount: 1,
+					editColumn: 15,
+					insertText: "\n",
+					lineNumber: 1,
+				},
+				lineNumber: 1,
+				ruleDescription: "Each sentence should be on its own line",
+				ruleInformation: null,
+				ruleNames: ["markdownlint-sentences-per-line"],
+				severity: "error",
+			},
+			{
+				errorContext: "d end.** Next ",
+				errorDetail: null,
+				errorRange: null,
+				fixInfo: {
+					deleteCount: 1,
+					editColumn: 29,
+					insertText: "\n",
+					lineNumber: 1,
+				},
+				lineNumber: 1,
+				ruleDescription: "Each sentence should be on its own line",
+				ruleInformation: null,
+				ruleNames: ["markdownlint-sentences-per-line"],
+				severity: "error",
+			},
+		]);
+	});
+
+	test("reports an error when a sentence ends inside a link label", () => {
+		const actual = markdownlint.lint({
+			config: {
+				default: false,
+				"markdownlint-sentences-per-line": true,
+			},
+			customRules: [markdownlintSentencesPerLine],
+			strings: { input: "See [the docs.](#d) Then go." },
+		});
+
+		expect(actual).toEqual({
+			input: [
+				{
+					errorContext: "cs.](#d) Then ",
+					errorDetail: null,
+					errorRange: null,
+					fixInfo: {
+						deleteCount: 1,
+						editColumn: 20,
+						insertText: "\n",
+						lineNumber: 1,
+					},
+					lineNumber: 1,
+					ruleDescription: "Each sentence should be on its own line",
+					ruleInformation: null,
+					ruleNames: ["markdownlint-sentences-per-line"],
+					severity: "error",
+				},
+			],
+		});
+	});
+
+	test.each([
+		[
+			"a sentence ends directly before an image",
+			"One sentence. ![alt](img.png) Two sentence.",
+			[[1, 14]],
+		],
+		[
+			"a sentence ends directly before a code span",
+			"Passes here. `npm test` Fails hard.",
+			[[1, 13]],
+		],
+		[
+			"a sentence ends in a number directly before a link",
+			"It costs 3. [Next](#n) sentence follows.",
+			[[1, 12]],
+		],
+		[
+			"a sentence ends directly before bold text",
+			"First sentence ends here. **Bold start** of the next.",
+			[[1, 26]],
+		],
+		[
+			"a sentence ends directly after emphasis",
+			"Text with *emphasis end.* Next sentence follows.",
+			[[1, 26]],
+		],
+		[
+			"a sentence ends directly before a reference link",
+			"First ends. [The link][x] starts next.\n\n[x]: https://e.com",
+			[[1, 12]],
+		],
+		[
+			"a sentence ends directly before a link in a block quote",
+			"> Quoted here. [Link](#x) starts now.",
+			[[1, 15]],
+		],
+		[
+			"a sentence ends directly before a link in a list item",
+			"- Item here. [Link](#x) starts now.",
+			[[1, 13]],
+		],
+		[
+			"a sentence ends directly before a link on a later paragraph line",
+			"Intro text\nends here. [Link](#x) starts next.",
+			[[2, 11]],
+		],
+		[
+			"a sentence ends directly before a footnote call",
+			"Ends with footnote.[^a] Next sentence.\n\n[^a]: Note.",
+			[[1, 24]],
+		],
+		["only a lowercase link continuation", "First. [link](#x) more words.", []],
+		["only punctuation inside a code span", "Use `a. Then` mode.", []],
+		["a heading with a link", "# Heading. [Link](#x) More text here.", []],
+		[
+			"a table cell with a link",
+			"| A |\n| - |\n| Abc. [Def](#d) ghi. Jkl. |",
+			[],
+		],
+	] as const)("reports %s at an inline seam", (_, input, expected) => {
+		const actual = markdownlint.lint({
+			config: {
+				default: false,
+				"markdownlint-sentences-per-line": true,
+			},
+			customRules: [markdownlintSentencesPerLine],
+			strings: { input },
+		});
+
+		expect(
+			actual.input.map((error) => [
+				error.lineNumber,
+				error.fixInfo?.editColumn,
+			]),
+		).toEqual(expected);
+	});
+
+	test("reports no errors when a custom abbreviation ends directly before a link", () => {
+		const actual = markdownlint.lint({
+			config: {
+				default: false,
+				"markdownlint-sentences-per-line": {
+					additional_abbreviations: ["Xu."],
+				},
+			},
+			customRules: [markdownlintSentencesPerLine],
+			strings: { input: "Cite Xu. [Wang](#w) said." },
+		});
+
+		expect(actual).toEqual({ input: [] });
+	});
 });
