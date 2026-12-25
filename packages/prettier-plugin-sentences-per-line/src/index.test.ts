@@ -102,6 +102,26 @@ describe("index", () => {
 				"Def.\n",
 			].join("\n"),
 		],
+		// #1363: sentences ending in a number split; a sentence-initial
+		// ordinal still does not.
+		["It costs 3. Next sentence.", "It costs 3.\nNext sentence.\n"],
+		[
+			"Ship it in Week 1. What follows is the method.",
+			"Ship it in Week 1.\nWhat follows is the method.\n",
+		],
+		[
+			"1. Hold a kickoff during Week 1. Present the project.",
+			"1. Hold a kickoff during Week 1.\n   Present the project.\n",
+		],
+		[
+			"It targets Apache 2.0 now. Next sentence.",
+			"It targets Apache 2.0 now.\nNext sentence.\n",
+		],
+		[
+			"Pin version 14.14 today. Next sentence.",
+			"Pin version 14.14 today.\nNext sentence.\n",
+		],
+		["1. First item.\n2. Second item.\n"],
 	])("%j", async (input, expected = input) => {
 		const actual = await format(input, { filepath: "test.md" });
 		expect(actual).toBe(expected);
@@ -163,6 +183,18 @@ describe("index", () => {
 			const actual = await format(input, { filepath: "test.md" });
 			expect(actual).toBe(expected);
 		});
+	});
+
+	test("Should keep a table row intact when a cell holds a sentence ending in a number", async () => {
+		const actual = await format(
+			"| A | B |\n| --- | --- |\n| x | It ends in Week 1. Then more. |\n",
+			{ filepath: "test.md" },
+		);
+
+		expect(
+			actual.split("\n").filter((line) => line.startsWith("|")),
+		).toHaveLength(3);
+		expect(actual).toContain("It ends in Week 1. Then more.");
 	});
 
 	test("Should not break sentence when the final word matches an entry in sentencesPerLineAdditionalAbbreviations", async () => {
