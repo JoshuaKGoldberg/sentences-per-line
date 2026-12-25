@@ -11,7 +11,8 @@
         "bug",
         "ideas",
         "maintenance",
-        "infra"
+        "infra",
+        "doc"
       ],
       "login": "JoshuaKGoldberg",
       "name": "Josh Goldberg",
@@ -54,7 +55,8 @@
       "avatar_url": "https://avatars.githubusercontent.com/u/22368203?v=4",
       "profile": "http://fredikats.com",
       "contributions": [
-        "bug"
+        "bug",
+        "code"
       ]
     },
     {
