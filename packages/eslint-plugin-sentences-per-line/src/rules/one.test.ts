@@ -127,7 +127,7 @@ Def.
 					messageId: "multiple",
 				},
 			],
-			output: "1. Hello!\nWorld.",
+			output: "1. Hello!\n   World.",
 		},
 		{
 			code: "&amp; Abc. Def.",
@@ -180,7 +180,51 @@ Def.
 					messageId: "multiple",
 				},
 			],
-			output: "- Abc.\n  Def.\nGhi.",
+			output: "- Abc.\n  Def.\n  Ghi.",
+		},
+		{
+			code: "10. First sentence here. Second sentence here.\n",
+			errors: [{ messageId: "multiple" }],
+			output: "10. First sentence here.\n    Second sentence here.\n",
+		},
+		{
+			code: "- First sentence here. Second sentence starts here\n  and wraps here.\n",
+			errors: [{ messageId: "multiple" }],
+			output:
+				"- First sentence here.\n  Second sentence starts here\n  and wraps here.\n",
+		},
+		{
+			code: "- Outer item here.\n  - Inner first. Inner second sentence.\n",
+			errors: [{ messageId: "multiple" }],
+			output:
+				"- Outer item here.\n  - Inner first.\n    Inner second sentence.\n",
+		},
+		{
+			code: "- [ ] First sentence here. Second sentence here.\n",
+			errors: [{ messageId: "multiple" }],
+			output: "- [ ] First sentence here.\n  Second sentence here.\n",
+		},
+		{
+			code: "> First sentence here. Second sentence starts here\n> and wraps here.\n",
+			errors: [{ messageId: "multiple" }],
+			output:
+				"> First sentence here.\n> Second sentence starts here\n> and wraps here.\n",
+		},
+		{
+			code: "> - First sentence here. Second sentence here.\n",
+			errors: [{ messageId: "multiple" }],
+			output: "> - First sentence here.\n>   Second sentence here.\n",
+		},
+		{
+			code: "- Abc wraps across lines\nlazily. Def. Ghi.\n",
+			errors: [{ messageId: "multiple" }],
+			output: "- Abc wraps across lines\nlazily.\n  Def. Ghi.\n",
+		},
+		{
+			code: "The guest reached SSH in 219.7 s. The shell probe then passed.\n",
+			errors: [{ messageId: "multiple" }],
+			output:
+				"The guest reached SSH in 219.7 s.\nThe shell probe then passed.\n",
 		},
 		{
 			code: 'He said "Hello." Then left.',
@@ -264,6 +308,8 @@ Def.
 		"`Hello?` World.",
 		"Hello!",
 		"Hello?",
+		"The guest reached SSH in 219.7 s.\nThe shell probe then passed.",
+		"It finished in 110 s.\nA restart then took place.",
 		`
 | A | B |
 | - | - |
