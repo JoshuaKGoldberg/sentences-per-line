@@ -15,5 +15,5 @@ jobs:
       - uses: ./.github/actions/prepare
       - env:
           GITHUB_TOKEN: ${{ secrets.ACCESS_TOKEN }}
-        uses: JoshuaKGoldberg/all-contributors-auto-action@376e8ec8e505aab59b729de6ee0cef70330b4370 # v0.9.1
+        uses: JoshuaKGoldberg/all-contributors-auto-action@2777f70c952d75369220e4cc2cb024b33174c3fb # v0.10.0
 
