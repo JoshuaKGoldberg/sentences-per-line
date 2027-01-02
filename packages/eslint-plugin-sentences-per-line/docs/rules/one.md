@@ -30,6 +30,18 @@ First sentence.
 Second sentence
 ```
 
+When a split happens inside a list item or a block quote, the created line keeps the container prefix of the line it was split from, so sentences stay aligned under the list content (or behind the blockquote marker) instead of dropping to column zero:
+
+<!-- prettier-ignore-start -->
+
+```md
+- First sentence here.
+  Second sentence starts here
+  and wraps here.
+```
+
+<!-- prettier-ignore-end -->
+
 Table rows are never split, as a line break inside one would break the table:
 
 ```md
