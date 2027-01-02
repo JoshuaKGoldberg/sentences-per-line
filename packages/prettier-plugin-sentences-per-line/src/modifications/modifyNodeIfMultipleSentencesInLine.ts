@@ -45,8 +45,11 @@ function modifySentenceNode(
 				child.value.endsWith("!") ||
 				child.value.endsWith("?")) &&
 			nextStartsWithCapital &&
-			// Skip any starting list number, e.g. "1. " or " 1. "
-			!/^\s*\d+\./.test(child.value) &&
+			// Skip only a sentence-initial number, such as the "1." of
+			// "## 1. List.": list markers are structural and never reach
+			// the word stream, so a number elsewhere (e.g. "Week 1.")
+			// ends a sentence and should split (#1363).
+			!(i === 0 && /^\s*\d+\.$/.test(child.value)) &&
 			!doesEndWithIgnoredWord(child.value, customAbbreviations)
 		) {
 			// Remove following whitespace to avoid double breaks / extra indent
