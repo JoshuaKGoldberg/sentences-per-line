@@ -64,7 +64,10 @@ function walk(
 	node: Root | RootContent | SentenceNodeChild,
 	{ customAbbreviations }: Required<ModifyNodeOptions>,
 ) {
-	if (node.type === "table") {
+	// Tables must keep every row on one physical line, and ATX headings
+	// end at their source line, so splitting inside either would change
+	// the document structure (#1365).
+	if (node.type === "table" || node.type === "heading") {
 		return;
 	}
 

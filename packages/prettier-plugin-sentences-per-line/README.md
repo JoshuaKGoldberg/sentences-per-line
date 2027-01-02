@@ -39,6 +39,7 @@ Then add it to your [Prettier config's `plugins`](https://prettier.io/docs/plugi
 ```
 
 Sentences within Markdown table rows are left alone, as splitting a row across lines would break the table.
+Sentences within headings are left alone for the same reason: an ATX heading ends at the end of its source line, so splitting inside one would turn it into a heading plus a paragraph.
 
 ### Options
 

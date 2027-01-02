@@ -102,6 +102,9 @@ describe("index", () => {
 				"Def.\n",
 			].join("\n"),
 		],
+		// #1365: splitting inside a heading would end it at that line.
+		["## Heading one. Heading two.\n"],
+		["## 1. List. Second sentence.\n"],
 	])("%j", async (input, expected = input) => {
 		const actual = await format(input, { filepath: "test.md" });
 		expect(actual).toBe(expected);
@@ -163,6 +166,16 @@ describe("index", () => {
 			const actual = await format(input, { filepath: "test.md" });
 			expect(actual).toBe(expected);
 		});
+	});
+
+	test("Should be idempotent for headings", async () => {
+		const input = "## Heading one. Heading two.\n";
+
+		const once = await format(input, { filepath: "test.md" });
+		const twice = await format(once, { filepath: "test.md" });
+
+		expect(once).toBe(input);
+		expect(twice).toBe(once);
 	});
 
 	test("Should not break sentence when the final word matches an entry in sentencesPerLineAdditionalAbbreviations", async () => {
