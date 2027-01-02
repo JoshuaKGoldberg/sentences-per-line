@@ -17,10 +17,9 @@ const plugin = {
 					"sentences-per-line": plugin,
 				},
 				rules: Object.fromEntries(
-					Object.entries(rules).map(([name]) => [
-						"sentences-per-line/" + name,
-						"error" as const,
-					]),
+					Object.entries(rules)
+						.filter(([, rule]) => rule.meta?.docs?.recommended !== false)
+						.map(([name]) => ["sentences-per-line/" + name, "error" as const]),
 				),
 			};
 		},
