@@ -3,6 +3,7 @@ export {
 	ignoredWords,
 } from "./doesEndWithIgnoredWord.ts";
 export { getIndexBeforeSecondSentence } from "./getIndexBeforeSecondSentence.ts";
+export { getSentenceBoundaryIndices } from "./getSentenceBoundaryIndices.ts";
 export { isSentenceContinuedOnNextLine } from "./isSentenceContinuedOnNextLine.ts";
 
 export default (): never => {
