@@ -102,6 +102,14 @@ describe("index", () => {
 				"Def.\n",
 			].join("\n"),
 		],
+
+		// https://github.com/JoshuaKGoldberg/sentences-per-line/issues/1366
+		['He said "Hello." Then left.', 'He said "Hello."\nThen left.\n'],
+		["He said “Hello.” Then left.", "He said “Hello.”\nThen left.\n"],
+		[
+			'Set to `false` to hide buttons and replace prompts with "Requires sign-in, which is disabled in this build." Existing sessions still work.',
+			'Set to `false` to hide buttons and replace prompts with "Requires sign-in, which is disabled in this build."\nExisting sessions still work.\n',
+		],
 	])("%j", async (input, expected = input) => {
 		const actual = await format(input, { filepath: "test.md" });
 		expect(actual).toBe(expected);

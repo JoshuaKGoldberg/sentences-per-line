@@ -6,6 +6,8 @@ interface ModifyNodeOptions {
 	customAbbreviations?: string[];
 }
 
+const trailingClosingPunctuation = /[\])}"'”’*_]+$/;
+
 /**
  * Mutates the mdast by performing a root-level structural transformation.
  *
@@ -39,15 +41,17 @@ function modifySentenceNode(
 		const nextStartsWithCapital =
 			nextChild?.type === "word" && /^[A-Z]/.test(nextChild.value);
 
+		if (child.type !== "word" || !nextStartsWithCapital) {
+			continue;
+		}
+
+		const value = child.value.replace(trailingClosingPunctuation, "");
+
 		if (
-			child.type === "word" &&
-			(child.value.endsWith(".") ||
-				child.value.endsWith("!") ||
-				child.value.endsWith("?")) &&
-			nextStartsWithCapital &&
+			(value.endsWith(".") || value.endsWith("!") || value.endsWith("?")) &&
 			// Skip any starting list number, e.g. "1. " or " 1. "
-			!/^\s*\d+\./.test(child.value) &&
-			!doesEndWithIgnoredWord(child.value, customAbbreviations)
+			!/^\s*\d+\./.test(value) &&
+			!doesEndWithIgnoredWord(value, customAbbreviations)
 		) {
 			// Remove following whitespace to avoid double breaks / extra indent
 			if (children[i + 1].type === "whitespace") {
