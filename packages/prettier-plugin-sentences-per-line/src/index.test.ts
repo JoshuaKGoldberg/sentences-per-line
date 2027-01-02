@@ -102,6 +102,37 @@ describe("index", () => {
 				"Def.\n",
 			].join("\n"),
 		],
+		// #1364: boundaries before/after inline structures split.
+		[
+			"First sentence ends here. [The link](#x) starts the next.",
+			"First sentence ends here.\n[The link](#x) starts the next.\n",
+		],
+		[
+			"Bold end here. **Bold end.** Next sentence follows.",
+			"Bold end here.\n**Bold end.**\nNext sentence follows.\n",
+		],
+		[
+			"First sentence ends here. **Bold start** of the next.",
+			"First sentence ends here.\n**Bold start** of the next.\n",
+		],
+		[
+			"One sentence. ![alt](img.png) Two sentence.",
+			"One sentence.\n![alt](img.png) Two sentence.\n",
+		],
+		[
+			"Passes here. `npm test` Fails hard.",
+			"Passes here.\n`npm test` Fails hard.\n",
+		],
+		["Passes here. `npm test` fails.\n"],
+		["See [the docs.](#d) Then go.", "See [the docs.](#d)\nThen go.\n"],
+		[
+			"Alpha ends. Beta continues. [Gamma](#g) starts. Delta follows.",
+			"Alpha ends.\nBeta continues.\n[Gamma](#g) starts.\nDelta follows.\n",
+		],
+		["He said; She said.\n"],
+		["First. [link](#x) more words.\n"],
+		["Use `a. Then` mode.\n"],
+		["First sentence.  \nSecond starts here.\n"],
 	])("%j", async (input, expected = input) => {
 		const actual = await format(input, { filepath: "test.md" });
 		expect(actual).toBe(expected);
@@ -163,6 +194,25 @@ describe("index", () => {
 			const actual = await format(input, { filepath: "test.md" });
 			expect(actual).toBe(expected);
 		});
+	});
+
+	test("Should not break before a link when the preceding word matches an entry in sentencesPerLineAdditionalAbbreviations", async () => {
+		const input = "Cite Xu. [Wang](#w) said.\n";
+
+		const actual = await format(input, {
+			filepath: "test.md",
+			sentencesPerLineAdditionalAbbreviations: ["Xu."],
+		});
+		expect(actual).toBe(input);
+	});
+
+	test("Should be idempotent for inline structure boundaries", async () => {
+		const input = "First sentence ends here. [The link](#x) starts the next.\n";
+
+		const once = await format(input, { filepath: "test.md" });
+		const twice = await format(once, { filepath: "test.md" });
+
+		expect(twice).toBe(once);
 	});
 
 	test("Should not break sentence when the final word matches an entry in sentencesPerLineAdditionalAbbreviations", async () => {
